@@ -22,7 +22,7 @@ Maqam presets (Rast, Bayati, Hijaz, Saba...). Applies to the accompaniment too.
 - At the end of each step: a small exercise, and an updated version of this file.
 
 ## Technology decisions
-- Language: Python
+- Language: Python 3.14 (not 3.15 yet: libraries like Kivy need time to support it)
 - Sound engine: FluidSynth (plays .sf2 SoundFonts, supports per-note tuning)
 - MIDI input: mido
 - Touch interface: Kivy (planned)
@@ -30,9 +30,30 @@ Maqam presets (Rast, Bayati, Hijaz, Saba...). Applies to the accompaniment too.
 - Formats: open formats first (.sf2/.sfz sounds, MIDI-based styles).
   Korg PA700 file import = optional research at the very end
   (sounds are in the Korg ROM, style format is not documented).
+- No GitHub Copilot: I write and understand the code myself.
+
+## My setup (Windows 11 PC)
+- Python 3.14.10, installed with the Python install manager (Microsoft Store)
+- VS Code 1.148.0 + Python extension (Microsoft)
+- Git 2.56.1 (default editor: VS Code, default branch: main)
+- GitHub account: H4ibara
+- Project folder: C:\Users\abdel\Projects\oriental-arranger
+- GitHub repo: https://github.com/H4ibara/oriental-arranger
+- Open Terminal normally (not as Administrator).
+
+## Git commands I know
+- git status                  -> what changed? (always safe)
+- git add .                   -> stage all changes for the next save point
+- git commit -m "message"     -> create a save point
+- git log --oneline           -> show the history
+- git push                    -> send my commits to GitHub
+- (one time only: git init, git remote add origin ..., git push -u origin main)
 
 ## Roadmap
 - [ ] 0. Setup: Python, VS Code, Git. Print Keyrig notes on screen.
+  - [x] 0a. Install Python, VS Code, Git, create GitHub account
+  - [x] 0b. Project folder, first commit, pushed to GitHub
+  - [ ] 0c. First program: print Keyrig notes on screen (mido)
 - [ ] 1. First sound: play a SoundFont from the Keyrig.
 - [ ] 2. Quarter tones: 12-button tuning, maqam presets, live switching.
 - [ ] 3. Touch interface (800x480).
@@ -48,9 +69,10 @@ Maqam presets (Rast, Bayati, Hijaz, Saba...). Applies to the accompaniment too.
 - Pi 5 has no headphone jack: need a USB audio interface or DAC HAT.
 
 ## Current status
-Phase: 0 (not started)
-Last thing done: project planned.
-Next step: install Python, VS Code and Git on Windows.
+Phase: 0 (setup done, first program next)
+Last thing done: tools installed, project on GitHub (first commit 3df6155).
+Next step: 0c. Create a virtual environment (.venv), install mido,
+connect the Keyrig 49 and print the notes I play.
 
 ## Questions / problems to remember
--
+- Git warning "LF will be replaced by CRLF": harmless, it is the line-ending setting.

@@ -27,6 +27,11 @@ Maqam presets (Rast, Bayati, Hijaz, Saba...). Applies to the accompaniment too.
   versions up to 3.12. Python 3.14 is also installed but not used here.
 - Sound engine: FluidSynth (plays .sf2 SoundFonts, supports per-note tuning)
 - MIDI input: mido 1.3.3 + python-rtmidi 1.5.8
+- FluidSynth 2.6.3 (program) in C:\tools\fluidsynth (bin folder added to PATH)
+  + pyfluidsynth (Python link; it looks in C:\tools\fluidsynth\bin by itself)
+- First SoundFont: GeneralUser GS 2.0.x, from schristiancollins.com/generaluser.php
+  -> saved as soundfonts\GeneralUser-GS.sf2 (NOT in Git: *.sf2 is in .gitignore,
+     re-download it if needed)
 - Touch interface: Kivy (planned)
 - Version control: Git + GitHub
 - Formats: open formats first (.sf2/.sfz sounds, MIDI-based styles).
@@ -77,6 +82,27 @@ Python / pip:
 - Not every message has a velocity: pitchwheel / control_change don't.
   Asking for message.velocity on them -> AttributeError (crash).
 
+## What I learned about sound (FluidSynth)
+- FluidSynth = software synthesizer: MIDI notes in -> audio out, using a SoundFont.
+- SoundFont (.sf2) = file of recorded instrument sounds, organized in
+  banks and programs. Bank 0 = standard instruments.
+  Program numbers (counting from 0): 0 Piano, 48 Strings, 73 Flute, 104 Sitar.
+- Test FluidSynth alone (no Python):
+  fluidsynth -a wasapi -m winmidi soundfonts\GeneralUser-GS.sf2
+  (at the > prompt: prog 0 104 to change instrument, quit to stop)
+- Only ONE program at a time can read the Keyrig.
+- Sample rate: my sound card works at 48000. Synth(samplerate=48000) avoids
+  the harmless "wasapi: requested mode cannot be fully satisfied" lines.
+- Latency (delay between key and sound): not noticeable with WASAPI.
+
+## pyfluidsynth commands I know
+- synth = fluidsynth.Synth()                   -> create the synthesizer
+- synth.start(driver="wasapi")                 -> turn on sound output
+- sound_id = synth.sfload("soundfonts/...sf2") -> load a SoundFont
+- synth.program_select(channel, sound_id, bank, program) -> choose instrument
+- synth.noteon(channel, note, velocity) / synth.noteoff(channel, note)
+- synth.delete()                               -> switch off cleanly
+
 ## What I learned about Python
 - import name        -> load a library
 - with ... as name:  -> open something, close it automatically at the end
@@ -88,16 +114,26 @@ Python / pip:
 - message.type, message.note, message.velocity -> read parts of a message
 - print("Note:", 59) -> several things separated by commas
 - Indentation (spaces at the start of lines) matters in Python.
+- variable = value   -> store something in a named box (= is NOT "equals")
+- elif condition:    -> "else if": checked only when the checks above were false
+- Python only finds some mistakes when it actually REACHES that line
+  -> always test by really playing.
+- Common typo: -- instead of == (TypeError: bad operand type for unary -).
+- import time / time.sleep(1) -> wait 1 second.
+- Paths in Python: use / (works on Windows too).
 
 ## Files in the project
 - project-notes.md   -> this file
-- .gitignore         -> files Git must not save (__pycache__/, .venv/)
+- .gitignore         -> files Git must not save (__pycache__/, .venv/, *.sf2)
 - requirements.txt   -> list of libraries for .venv
+- soundfonts/        -> my .sf2 files (not saved in Git)
 - show_notes.py      -> Step 0: prints only pressed notes (note + velocity) from the Keyrig
+- play_test.py       -> Step 1: Python plays one note through FluidSynth
+- play_keyboard.py   -> Step 1: Keyrig -> Python -> FluidSynth (I can play!)
 
 ## Roadmap
 - [x] 0. Setup: Python, VS Code, Git. Print Keyrig notes on screen.
-- [ ] 1. First sound: play a SoundFont from the Keyrig.
+- [x] 1. First sound: play a SoundFont from the Keyrig.
 - [ ] 2. Quarter tones: 12-button tuning, maqam presets, live switching.
 - [ ] 3. Touch interface (800x480).
 - [ ] 4. Keyboard setup: split, layers, volumes.
@@ -112,11 +148,11 @@ Python / pip:
 - Pi 5 has no headphone jack: need a USB audio interface or DAC HAT.
 
 ## Current status
-Phase: 0 done. Starting phase 1.
-Last thing done: show_notes.py prints only the notes I press on the Keyrig
-(exercise done, fixed the pitch-wheel crash by checking message.type first).
-Next step: 1. Install FluidSynth, download a first SoundFont (.sf2),
-and hear a sound when I press a key.
+Phase: 1 done. Starting phase 2 (quarter tones).
+Last thing done: play_keyboard.py - I play the Keyrig and hear the sound
+through Python + FluidSynth, with no noticeable delay.
+Exercise in progress: pitch bend wheel + choose the instrument in play_keyboard.py.
+Next step: 2. Quarter tones - first, retune one note by a quarter tone in Python.
 
 ## Questions / problems to remember
 - Git warning "LF will be replaced by CRLF": harmless, it is the line-ending setting.

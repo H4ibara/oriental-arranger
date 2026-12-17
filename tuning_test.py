@@ -26,6 +26,4 @@ for note in scale :
 
 time.sleep(1)
 
-
-
 synth.delete()

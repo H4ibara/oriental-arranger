@@ -103,6 +103,29 @@ Python / pip:
 - synth.noteon(channel, note, velocity) / synth.noteoff(channel, note)
 - synth.delete()                               -> switch off cleanly
 
+## What I learned about quarter tones (Step 2)
+- Cents: 1 semitone = 100 cents, 1 quarter tone = 50 cents, 1 octave = 1200.
+- FluidSynth counts each key's pitch in cents from note 0: normally note N = N*100
+  (note 64 = 6400). Half-flat E = 6400 - 50 = 6350.
+- Pitch wheel bends the WHOLE channel (all notes together) -> not for maqam tuning.
+  Per-note tuning changes only chosen notes; the wheel stays free for slides.
+  Wheel values: -8192 (down) .. 0 (rest) .. 8191 (up).
+- Notes repeat every 12: note % 12 = position in the octave
+  (0 = C, 4 = E, 11 = B), whatever the octave.
+- A maqam = 12 offsets in cents, one per note from C to B.
+  Rast on C: offsets = [0, 0, 0, 0, -50, 0, 0, 0, 0, 0, 0, -50]
+  (E and B half-flat). These 12 numbers = the future 12 buttons on screen.
+- Recipe to apply a tuning on channel 0 (run ONCE, before the playing loop):
+    pitches = []
+    for note in range(128):
+        pitches.append(note * 100 + offsets[note % 12])
+    c_pitches = (ctypes.c_double * 128)(*pitches)
+    fluidsynth.fluid_synth_activate_key_tuning(synth.synth, 0, 0, b"maqam", c_pitches, 1)
+    fluidsynth.fluid_synth_activate_tuning(synth.synth, 0, 0, 0, 1)
+  - activate_KEY_tuning = STORE the tuning (in slot bank 0, number 0)
+  - activate_tuning     = SWITCH IT ON for a channel (here channel 0)
+  - ctypes = translator so Python can call FluidSynth's raw C functions.
+
 ## What I learned about Python
 - import name        -> load a library
 - with ... as name:  -> open something, close it automatically at the end
@@ -119,6 +142,12 @@ Python / pip:
 - Python only finds some mistakes when it actually REACHES that line
   -> always test by really playing.
 - Common typo: -- instead of == (TypeError: bad operand type for unary -).
+- synth.delete without () does NOTHING. To run a command, always add ().
+- list = [60, 62, 64] -> boxes numbered from 0. list[4] = box number 4.
+  list.append(x) adds a box at the end. [] = empty list.
+- range(128) -> numbers 0 to 127.   * multiply   % remainder (76 % 12 = 4)
+- for note in scale: -> loop over a list. Repeated lines -> use a loop.
+- Code inside a for loop runs every time; put one-time setup BEFORE the loop.
 - import time / time.sleep(1) -> wait 1 second.
 - Paths in Python: use / (works on Windows too).
 
@@ -130,6 +159,9 @@ Python / pip:
 - show_notes.py      -> Step 0: prints only pressed notes (note + velocity) from the Keyrig
 - play_test.py       -> Step 1: Python plays one note through FluidSynth
 - play_keyboard.py   -> Step 1: Keyrig -> Python -> FluidSynth (I can play!)
+                        + pitch bend wheel, Sitar sound
+- tuning_test.py     -> Step 2: plays the Rast scale over two octaves (12 offsets)
+- play_maqam.py      -> Step 2: play the Keyrig in maqam Rast (E and B half-flat)
 
 ## Roadmap
 - [x] 0. Setup: Python, VS Code, Git. Print Keyrig notes on screen.
@@ -148,11 +180,11 @@ Python / pip:
 - Pi 5 has no headphone jack: need a USB audio interface or DAC HAT.
 
 ## Current status
-Phase: 1 done. Starting phase 2 (quarter tones).
-Last thing done: play_keyboard.py - I play the Keyrig and hear the sound
-through Python + FluidSynth, with no noticeable delay.
-Exercise in progress: pitch bend wheel + choose the instrument in play_keyboard.py.
-Next step: 2. Quarter tones - first, retune one note by a quarter tone in Python.
+Phase: 2 in progress (quarter tones).
+Last thing done: play_maqam.py - I play the Keyrig in maqam Rast,
+E and B half-flat in every octave, pitch wheel still works.
+Next step: maqam presets (Rast, Bayati, Hijaz, Saba...) and switching
+the tuning WHILE playing, without restarting the program.
 
 ## Questions / problems to remember
 - Git warning "LF will be replaced by CRLF": harmless, it is the line-ending setting.
